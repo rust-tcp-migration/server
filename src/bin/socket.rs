@@ -1,33 +1,36 @@
 use std::{
-    io::{BufRead, BufReader},
-    net::{SocketAddr, TcpListener},
+    io::{self, BufRead, BufReader},
+    net::{SocketAddr, TcpListener, TcpStream},
 };
 
-fn main() {
-    let addr: SocketAddr = ([127, 0, 0, 1], 8001).into();
-    let listener = TcpListener::bind(addr).unwrap();
+use server::TCP_PORT;
 
-    for stream in listener.incoming() {
-        let stream = stream.unwrap();
-        let mut buf_reader = BufReader::new(&stream);
-        loop {
-            let mut line = String::new();
-            match buf_reader.read_line(&mut line) {
-                Ok(bytes) => {
-                    if bytes > 0 {
-                        let len = line.bytes().len();
-                        println!("{line} - and is {len} bytes long");
-                        if line.as_bytes().eq(b"bye\n") {
-                            println!("Thank you for today!");
-                            stream
-                                .shutdown(std::net::Shutdown::Both)
-                                .expect("shutdown failed");
-                            break;
-                        }
-                    }
-                }
-                Err(_) => panic!("couldn't read"),
-            }
+fn main() -> io::Result<()> {
+    let listener = TcpListener::bind(("127.0.0.1", TCP_PORT))?;
+    println!("[socket] listening on {}", listener.local_addr()?);
+
+    loop {
+        let (stream, peer) = listener.accept()?;
+        println!("[socket] {peer} connected");
+        if let Err(error) = read_lines(stream, peer) {
+            eprintln!("[socket] {peer}: {error}");
+        }
+        println!("[socket] {peer} disconnected");
+    }
+}
+
+fn read_lines(stream: TcpStream, peer: SocketAddr) -> io::Result<()> {
+    let mut stream = BufReader::new(stream);
+    let mut line = String::new();
+    loop {
+        line.clear();
+        let bytes = stream.read_line(&mut line)?;
+        if bytes == 0 {
+            return Ok(());
+        }
+        println!("[socket] {peer}: {} ({bytes} bytes)", line.trim_end());
+        if line == "bye\n" {
+            return Ok(());
         }
     }
 }
