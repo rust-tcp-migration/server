@@ -9,7 +9,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 tonic = { version = "0.14", features = ["tls-ring"] }
 tonic-health = "0.14"
 
-rocket = { version = "=0.6.0-rc.1", features = ["secrets", "tls", "json"] }
+rocket = { version = "=0.6.0-rc.1", features = ["tls", "json"] }
 ws = { package = "rocket_ws", version = "=0.3.0-rc.1" }
 
 diesel = { version = "2.4.0", features = ["postgres"] }

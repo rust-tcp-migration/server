@@ -1,0 +1,4 @@
+fly.toml
+.git/
+db-data/
+pgadmin-data/
